@@ -1,0 +1,45 @@
+name: Automated Testing
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Получение исходного кода
+      - uses: actions/checkout@v4
+
+      # Установка Python
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Установка зависимостей
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Запуск тестов и генерация отчетов
+      - name: Run unit tests
+        run: |
+          python -m pytest -v --junitxml=report.xml --cov=calculator --cov-report=term-missing --cov-report=html
+
+      # Публикация JUnit-отчета
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-report
+          path: report.xml
+
+      # Публикация отчета о покрытии
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: htmlcov/
